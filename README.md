@@ -22,6 +22,26 @@ python train.py
 
 This writes `best_densenet121.pth`.
 
+## Results
+
+One run of `train.py` on an RTX 3050 laptop GPU (4 GB), with the script's fixed seed. The only change was batch size 16 instead of 32, because 32 runs out of memory on 4 GB. The script splits train+val into 4,185 training and 1,047 validation images; the 624 test images are never used for training or model selection.
+
+| Metric (624 test images) | Value |
+| :--- | :--- |
+| ROC-AUC | 0.968 |
+| Accuracy at threshold 0.5 | 85% |
+| Pneumonia recall (sensitivity) | 389 / 390 (99.7%) |
+| Normal recall (specificity) | 143 / 234 (61%) |
+
+Confusion matrix at threshold 0.5 (rows are the true class):
+
+| | Predicted normal | Predicted pneumonia |
+| :--- | ---: | ---: |
+| Normal | 143 | 91 |
+| Pneumonia | 1 | 389 |
+
+The model ranks images well, but at 0.5 it over-calls pneumonia: it misses almost no pneumonia cases and flags 39% of normal X-rays. Validation ROC-AUC was 0.999, much higher than test, because the validation images come from the same pool as the training images while the test folder was collected separately. The app's threshold slider exists for this reason; a better threshold should be chosen on validation data, not on the test set. Weights are not committed (`*.pth` is in `.gitignore`).
+
 ## App (`app.py`)
 
 ```bash
